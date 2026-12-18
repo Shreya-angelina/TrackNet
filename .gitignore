@@ -1,0 +1,19 @@
+# Python environments
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+
+# Dataset
+data/
+
+# Model checkpoints
+*.pth
+*.pt
+
+# IDE
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
