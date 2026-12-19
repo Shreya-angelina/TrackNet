@@ -5,7 +5,13 @@ transform = transforms.Compose([
     transforms.ToTensor()
 ])
 
-train_dataset=ImageFolder(root='data/train', transform=transform)
+train_transform = transforms.Compose([
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(10),
+    transforms.ToTensor()
+])
+
+train_dataset=ImageFolder(root='data/train', transform=train_transform)
 test_dataset=ImageFolder(root='data/test', transform=transform)
 
 train_loader=DataLoader(train_dataset, batch_size=32, shuffle=True)

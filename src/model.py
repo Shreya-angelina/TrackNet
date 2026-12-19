@@ -29,7 +29,3 @@ class Model(nn.Module):
         return x
 
 model=Model()
-x = torch.randn(32, 3, 32, 32)
-output = model(x)
-
-print(output.shape)
