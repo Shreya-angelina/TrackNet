@@ -5,9 +5,11 @@ class Model(nn.Module):
     def __init__(self):
         super().__init__()
         self.conv1 = nn.Conv2d(3, 16, kernel_size=3,padding=1)
+        self.bat1=nn.BatchNorm2d(16)
         self.relu1=nn.ReLU()
         self.pool1 = nn.MaxPool2d(kernel_size=2)
         self.conv2 = nn.Conv2d(16, 32, kernel_size=3,padding=1)
+        self.bat2=nn.BatchNorm2d(32)
         self.relu2=nn.ReLU()
         self.pool2=nn.MaxPool2d(kernel_size=2)
         
@@ -17,9 +19,11 @@ class Model(nn.Module):
 
     def forward(self, x):
         x=self.conv1(x)
+        x=self.bat1(x)
         x=self.relu1(x)
         x=self.pool1(x)
         x=self.conv2(x)
+        x=self.bat2(x)
         x=self.relu2(x)
         x=self.pool2(x)
         x=torch.flatten(x,start_dim=1)

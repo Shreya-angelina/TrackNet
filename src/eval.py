@@ -24,6 +24,7 @@ real_as_ai = 0
 predicted_ai = 0
 predicted_real = 0
 ai_as_real_images = []
+real_as_ai_images = []
 ai_label = test_dataset.class_to_idx['ai']
 real_label = test_dataset.class_to_idx['real']
 category_names = {
@@ -31,6 +32,7 @@ category_names = {
     1: 'animals',
     2: 'vehicles',
     3: 'landscapes',
+    4: 'unclear',
 }
 image_categories = {
     'image_3.png': 0,
@@ -70,8 +72,37 @@ image_categories = {
     'image_62.png': 3,
     'image_99.png': 3,
 }
+real_image_categories = {
+    'image_1.png': 2,
+    'image_20.png': 2,
+    'image_26.png': 1,
+    'image_27.png': 1,
+    'image_29.png': 1,
+    'image_47.png':1,
+    'image_3.png': 0,
+    'image_32.png': 1,
+    'image_41.png': 2,
+    'image_50.png': 2,
+    'image_51.png': 2,
+    'image_53.png': 0,
+    'image_58.png': 3,
+    'image_61.png': 2,
+    'image_66.png': 1,
+    'image_7.png': 1,
+    'image_72.png': 1,
+    'image_73.png': 0,
+    'image_84.png': 1,
+    'image_88.png': 3,
+    'image_49.png':3,
+    'image_93.png': 0,
+    'image_57.png':4,
+    'image_59.png':4,
+    'image_4.png':4
+}
 ai_as_real = {category_id: 0 for category_id in category_names}
 unmapped_ai_as_real_filenames = set()
+real_as_ai_by_category = {category_id: 0 for category_id in category_names}
+unmapped_real_as_ai_filenames = set()
 idx = 0
 confusion = torch.zeros((2, 2), dtype=torch.int64)
 
@@ -101,6 +132,18 @@ with torch.no_grad():
                     images[index].detach().cpu(),
                     filename,
                 ))
+            if labels[index].item() == real_label and predictions[index].item() == ai_label:
+                filename = Path(image_path).name
+                category_id = real_image_categories.get(filename)
+                if category_id not in category_names:
+                    unmapped_real_as_ai_filenames.add(filename)
+                else:
+                    real_as_ai_by_category[category_id] += 1
+                print(image_path)
+                real_as_ai_images.append((
+                    images[index].detach().cpu(),
+                    filename,
+                ))
             idx += 1
 
 accuracy = 100 * correct / total
@@ -118,6 +161,13 @@ for category_id, category_name in category_names.items():
 if unmapped_ai_as_real_filenames:
     print("Assign category IDs in image_categories for these AI-as-REAL filenames:")
     for filename in sorted(unmapped_ai_as_real_filenames):
+        print(filename)
+print("Mapped REAL-as-AI counts by category:")
+for category_id, category_name in category_names.items():
+    print(f"{category_name}: {real_as_ai_by_category[category_id]}")
+if unmapped_real_as_ai_filenames:
+    print("Assign category IDs in real_image_categories for these REAL-as-AI filenames:")
+    for filename in sorted(unmapped_real_as_ai_filenames):
         print(filename)
 if predicted_ai:
     print(f"AI precision: {100 * ai_true_positives / predicted_ai:.2f}%")
@@ -150,6 +200,20 @@ if ai_as_real_images:
     plt.show()
 else:
     print("No AI-generated images predicted as REAL to display.")
+if real_as_ai_images:
+    columns = 4
+    rows = (len(real_as_ai_images) + columns - 1) // columns
+    figure, axes = plt.subplots(rows, columns, figsize=(12, 3 * rows), squeeze=False)
+    for axis, (image, filename) in zip(axes.flat, real_as_ai_images):
+        axis.imshow(image.permute(1, 2, 0))
+        axis.set_title(filename)
+        axis.axis('off')
+    for axis in list(axes.flat)[len(real_as_ai_images):]:
+        axis.axis('off')
+    figure.tight_layout()
+    plt.show()
+else:
+    print("No REAL-generated images predicted as AI to display.")
 print("Confusion Matrix:")
 print("                 Predicted AI  Predicted REAL")
 print(f"Actual AI        {confusion[ai_label, ai_label].item():>12}  {confusion[ai_label, real_label].item():>14}")
