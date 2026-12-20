@@ -1,18 +1,19 @@
-from model import Model
+from model import ResNet18Model
 import torch
 from torch import nn
 import matplotlib.pyplot as plt
-from dataset import transform
+from dataset import transform, external_dataset
 from torch.utils.data import DataLoader
 from torchvision.datasets import ImageFolder
 from pathlib import Path
 
-model_path = Path('models/trained_model.pth')
+model_path = Path('models/resnet18_finetuned.pth')
 train_dataset=ImageFolder(root='data/train', transform=transform)
 train_loader=DataLoader(train_dataset, batch_size=32, shuffle=True)
 test_dataset=ImageFolder(root='data/test', transform=transform)
 test_loader=DataLoader(test_dataset, batch_size=32, shuffle=False)
-model = Model()
+external_loader=DataLoader(external_dataset, batch_size=32, shuffle=False)
+model = ResNet18Model()
 
 model.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True))
 print(f"Loaded trained model from: {model_path}")
@@ -146,6 +147,22 @@ with torch.no_grad():
                 ))
             idx += 1
 
+external_probability_sum = torch.zeros(
+    len(external_dataset.classes),
+    dtype=torch.float64,
+)
+with torch.no_grad():
+    for images, _ in external_loader:
+        probabilities = torch.softmax(model(images), dim=1)
+        external_probability_sum += probabilities.sum(dim=0).cpu().to(torch.float64)
+
+external_average_probabilities = external_probability_sum / len(external_dataset)
+external_ai_label = external_dataset.class_to_idx['ai']
+external_real_label = external_dataset.class_to_idx['real']
+print("External dataset average predicted probabilities:")
+print(f"AI: {external_average_probabilities[external_ai_label]:.4f}")
+print(f"REAL: {external_average_probabilities[external_real_label]:.4f}")
+
 accuracy = 100 * correct / total
 ai_true_positives = predicted_ai - real_as_ai
 real_true_positives = predicted_real - ai_as_real_total
@@ -186,34 +203,6 @@ if real_f1_denominator:
 else:
     print("REAL F1 score: N/A")
 
-if ai_as_real_images:
-    columns = 4
-    rows = (len(ai_as_real_images) + columns - 1) // columns
-    figure, axes = plt.subplots(rows, columns, figsize=(12, 3 * rows), squeeze=False)
-    for axis, (image, filename) in zip(axes.flat, ai_as_real_images):
-        axis.imshow(image.permute(1, 2, 0))
-        axis.set_title(filename)
-        axis.axis('off')
-    for axis in list(axes.flat)[len(ai_as_real_images):]:
-        axis.axis('off')
-    figure.tight_layout()
-    plt.show()
-else:
-    print("No AI-generated images predicted as REAL to display.")
-if real_as_ai_images:
-    columns = 4
-    rows = (len(real_as_ai_images) + columns - 1) // columns
-    figure, axes = plt.subplots(rows, columns, figsize=(12, 3 * rows), squeeze=False)
-    for axis, (image, filename) in zip(axes.flat, real_as_ai_images):
-        axis.imshow(image.permute(1, 2, 0))
-        axis.set_title(filename)
-        axis.axis('off')
-    for axis in list(axes.flat)[len(real_as_ai_images):]:
-        axis.axis('off')
-    figure.tight_layout()
-    plt.show()
-else:
-    print("No REAL-generated images predicted as AI to display.")
 print("Confusion Matrix:")
 print("                 Predicted AI  Predicted REAL")
 print(f"Actual AI        {confusion[ai_label, ai_label].item():>12}  {confusion[ai_label, real_label].item():>14}")

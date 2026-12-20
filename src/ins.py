@@ -1,6 +1,7 @@
 from pathlib import Path
 
-root = Path("data/yonsei/processed/val")
+root = Path("data/yonsei/processed/test")
 
-for cls in ("0_real", "1_fake"):
-    print(cls, len(list((root / cls).glob("*.png"))))
+for item in root.iterdir():
+    if item.is_dir():
+        print(item.name, len(list(item.glob("*.png"))))

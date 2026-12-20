@@ -1,5 +1,6 @@
 import torch
 from torch import nn
+from torchvision import models
 
 class Model(nn.Module):
     def __init__(self):
@@ -31,5 +32,21 @@ class Model(nn.Module):
         x=self.relu3(x)
         x=self.fc2(x)
         return x
+
+
+class ResNet18Model(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.resnet = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+        for parameter in self.resnet.parameters():
+            parameter.requires_grad = False
+        for parameter in self.resnet.layer3.parameters():
+            parameter.requires_grad = True
+        for parameter in self.resnet.layer4.parameters():
+            parameter.requires_grad = True
+        self.resnet.fc = nn.Linear(self.resnet.fc.in_features, 2)
+
+    def forward(self, x):
+        return self.resnet(x)
 
 model=Model()

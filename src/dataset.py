@@ -26,10 +26,4 @@ external_transform = transforms.Compose([
     transforms.Normalize(mean=imagenet_mean, std=imagenet_std)
 ])
 
-train_dataset=ImageFolder(root='data/train', transform=train_transform)
-test_dataset=ImageFolder(root='data/test', transform=transform)
-external_dataset=ImageFolder(root='data\external',transform=external_transform)
-
-train_loader=DataLoader(train_dataset, batch_size=32, shuffle=True)
-test_loader=DataLoader(test_dataset, batch_size=32, shuffle=False)
-images, labels = next(iter(train_loader))
+external_dataset=ImageFolder(root='data/external',transform=external_transform)
