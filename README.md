@@ -22,18 +22,16 @@ Python · PyTorch · Torchvision · ResNet18
 ### Key Finding
 The model achieved 89% test accuracy but struggled with unfamiliar image sources, highlighting the challenge of generalizing AI-image detection across datasets.
 
-### Run Prediction
+### Running the Model
 
-Run the inference script:
+1. Install dependencies:
+   `pip install -r requirements.txt`
 
-```bash
-python src/predict.py
-```
+2. Run prediction:
+   `python src/predict.py <image_path>`
 
-The script loads the trained model, preprocesses an input image, and outputs:
-- Predicted class (AI-generated / Real)
-- Prediction confidence
-
+Example:
+   `python src/predict.py test_image.jpg`
 ### Limitations
 - Limited diversity of image-generation methods.
 - Small external evaluation dataset.

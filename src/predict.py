@@ -37,4 +37,7 @@ def predict(image_path):
     print(f"Confidence: {confidence.item() * 100:.2f}%")
 
 if __name__ == "__main__":
-    predict(sys.argv[1])
+    if len(sys.argv) != 2:
+        print("Usage: python src/predict.py <image_path>")
+    else:
+        predict(sys.argv[1])
