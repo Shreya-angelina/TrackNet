@@ -41,7 +41,7 @@ class ResNet18Model(nn.Module):
         for parameter in self.resnet.parameters():
             parameter.requires_grad = False
         for parameter in self.resnet.layer3.parameters():
-            parameter.requires_grad = True
+            parameter.requires_grad = False
         for parameter in self.resnet.layer4.parameters():
             parameter.requires_grad = True
         self.resnet.fc = nn.Linear(self.resnet.fc.in_features, 2)

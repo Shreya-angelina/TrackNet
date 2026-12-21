@@ -6,16 +6,35 @@ import torch
 from dataset import external_dataset, train_transform, transform
 from model import ResNet18Model
 
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Using device:", device)
+if device.type == "cuda":
+    torch.backends.cudnn.benchmark = True
+
+torch.set_num_threads(4)
+
 torch.manual_seed(123)
 train_dataset = ImageFolder(root='data/train', transform=train_transform)
 validation_dataset = ImageFolder(root='data/validation', transform=transform)
-train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
-validation_loader = DataLoader(validation_dataset, batch_size=32, shuffle=False)
+train_loader = DataLoader(
+    train_dataset, batch_size=64, shuffle=True,
+    num_workers=0
+)
+validation_loader = DataLoader(
+    validation_dataset, batch_size=64, shuffle=False,
+    num_workers=0
+)
 test_dataset=ImageFolder(root='data/test', transform=transform)
-test_loader=DataLoader(test_dataset, batch_size=32, shuffle=False)
-external_loader=DataLoader(external_dataset, batch_size=32, shuffle=False)
+test_loader = DataLoader(
+    test_dataset, batch_size=64, shuffle=False,
+    num_workers=0
+)
+external_loader = DataLoader(
+    external_dataset, batch_size=64, shuffle=False,
+    num_workers=0
+)
 
-model=ResNet18Model()
+model = ResNet18Model().to(device)
 criterion=nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam([
     {"params": model.resnet.layer3.parameters(), "lr": 0.00001},
@@ -23,8 +42,8 @@ optimizer = torch.optim.Adam([
     {"params": model.resnet.fc.parameters(), "lr": 0.0001},
 ])
 
-max_epochs = 10
-patience = 5
+max_epochs = 8
+patience = 3
 model_path = Path('models/resnet18_finetuned.pth')
 model_path.parent.mkdir(parents=True, exist_ok=True)
 best_validation_loss = float('inf')
@@ -37,6 +56,8 @@ for epoch in range(max_epochs):
     total = 0
 
     for images, labels in train_loader:
+        images = images.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True)
         optimizer.zero_grad()
         output = model(images)
         loss = criterion(output, labels)
@@ -57,6 +78,8 @@ for epoch in range(max_epochs):
 
     with torch.no_grad():
         for images, labels in validation_loader:
+            images = images.to(device, non_blocking=True)
+            labels = labels.to(device, non_blocking=True)
             output = model(images)
             loss = criterion(output, labels)
             validation_loss += loss.item()
@@ -90,13 +113,17 @@ for epoch in range(max_epochs):
 
 print(f"Training Accuracy: {accuracy:.2f}%")
 
-model.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True))
+model.load_state_dict(
+    torch.load(model_path, map_location=device, weights_only=True)
+)
 model.eval()
 test_correct = 0
 test_total = 0
 
 with torch.no_grad():
     for images, labels in test_loader:
+        images = images.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True)
         output = model(images)
         predictions = output.argmax(dim=1)
         test_correct += (predictions == labels).sum().item()
@@ -118,6 +145,8 @@ external_results = []
 model.eval()
 with torch.no_grad():
     for images, labels in external_loader:
+        images = images.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True)
         output = model(images)
         predictions = output.argmax(dim=1)
         external_correct += (predictions == labels).sum().item()

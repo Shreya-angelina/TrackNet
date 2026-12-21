@@ -146,6 +146,24 @@ with torch.no_grad():
                     filename,
                 ))
             idx += 1
+        
+external_correct = 0
+external_total = 0
+external_confusion = torch.zeros((2, 2), dtype=torch.int64)
+
+with torch.no_grad():
+    for images, labels in external_loader:
+        predictions = model(images).argmax(dim=1)
+
+        external_correct += (predictions == labels).sum().item()
+        external_total += labels.size(0)
+
+        for actual, predicted in zip(labels, predictions):
+            external_confusion[actual.item(), predicted.item()] += 1
+
+print(f"External Accuracy: {100 * external_correct / external_total:.2f}%")
+print("External Confusion Matrix:")
+print(external_confusion)
 
 external_probability_sum = torch.zeros(
     len(external_dataset.classes),
