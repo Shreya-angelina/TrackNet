@@ -1,10 +1,8 @@
 from pathlib import Path
-
-import torch
 from torch import nn
 from torch.utils.data import DataLoader
 from torchvision.datasets import ImageFolder
-
+import torch
 from dataset import external_dataset, train_transform, transform
 from model import ResNet18Model
 
