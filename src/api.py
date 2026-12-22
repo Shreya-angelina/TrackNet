@@ -57,9 +57,15 @@ async def predict(file: UploadFile = File(...)):
             probabilities = torch.softmax(output, dim=1)
             confidence, prediction = probabilities.max(dim=1)
 
+        class_probabilities = {
+            class_name: round(float(probabilities[0, index].item()) * 100, 2)
+            for index, class_name in enumerate(classes)
+        }
+
         return {
             "prediction": classes[prediction.item()],
-            "confidence": round(confidence.item() * 100, 2)
+            "confidence": round(confidence.item() * 100, 2),
+            "probabilities": class_probabilities,
         }
 
     except Exception as e:

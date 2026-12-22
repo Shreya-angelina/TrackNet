@@ -15,6 +15,7 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     ports:
       - "5173:5173"
     command: sh -c "if [ ! -f package.json ]; then npm create vite@latest . -- --template react --yes; fi && npm install && npm run dev -- --host 0.0.0.0"
