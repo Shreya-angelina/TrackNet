@@ -5,8 +5,16 @@ from pathlib import Path
 import torch
 from torchvision import transforms
 from src.model import ResNet18Model
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="TrackNet API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
