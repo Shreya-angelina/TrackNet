@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import aiLandscape from "../../data/external/ai/images (1).jpg";
-import aiStreet from "../../data/external/ai/00059a760c0e4423a3bf55ea0bfc7480.jpg";
-import realPortrait from "../../data/external/real/000295da5dca4af09d5593174e15bb09.jpg";
-import realGathering from "../../data/external/real/0002f7db7beb4bf5879a0cdb7f17209d.jpg";
-import realPumpkins from "../../data/external/real/0003538364d44952924d83980771e5b7.jpg";
 import "./App.css";
+
+const aiLandscape = "/images/ai-landscape.jpg";
+const aiStreet = "/images/ai-street.jpg";
+const realPortrait = "/images/real-portrait.jpg";
+const realGathering = "/images/real-gathering.jpg";
+const realPumpkins = "/images/real-pumpkins.jpg";
 
 const examples = [
   {
@@ -113,6 +114,8 @@ function App() {
   const [selectedExample, setSelectedExample] = useState(null);
   const heroArtRef = useRef(null);
   const galleryRef = useRef(null);
+  const exampleTriggerRef = useRef(null);
+  const dialogCloseRef = useRef(null);
 
   useEffect(() => {
     if (!file) {
@@ -154,6 +157,25 @@ function App() {
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!selectedExample) return undefined;
+
+    dialogCloseRef.current?.focus();
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setSelectedExample(null);
+        exampleTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [selectedExample]);
+
+  const closeExample = () => {
+    setSelectedExample(null);
+    exampleTriggerRef.current?.focus();
+  };
 
   const selectFile = (selectedFile) => {
     if (!selectedFile) return;
@@ -251,7 +273,13 @@ function App() {
   };
 
   const handleHeroPointerMove = (event) => {
-    if (!heroArtRef.current || event.pointerType === "touch") return;
+    if (
+      !heroArtRef.current ||
+      event.pointerType === "touch" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
@@ -302,9 +330,10 @@ function App() {
             <span className="eyebrow-dot" /> A clearer way to see images
           </p>
           <h1 id="hero-title">
-            Looks real.
-            <br />
-            <span>Think again.</span>
+            <span className="hero-title-line">Looks real.</span>
+            <span className="hero-title-line hero-title-accent">
+              Think again.
+            </span>
           </h1>
           <p className="hero-description">
             One image, two possibilities. Find out if what you’re looking at was
@@ -326,7 +355,11 @@ function App() {
           </div>
         </div>
 
-        <div aria-label="Example of an AI-generated landscape" className="hero-art">
+        <div
+          aria-label="An example of a visually convincing AI-generated image"
+          className="hero-art"
+          role="group"
+        >
           <div className="hero-image-wrap" ref={heroArtRef}>
             <img
               className="hero-image"
@@ -630,7 +663,10 @@ function App() {
               className="example-card"
               data-reveal
               key={example.title}
-              onClick={() => setSelectedExample(example)}
+              onClick={(event) => {
+                exampleTriggerRef.current = event.currentTarget;
+                setSelectedExample(example);
+              }}
               style={{ "--card-delay": `${index * 90}ms` }}
               type="button"
             >
@@ -788,7 +824,7 @@ function App() {
       {selectedExample && (
         <div
           className="example-dialog-backdrop"
-          onClick={() => setSelectedExample(null)}
+          onClick={closeExample}
         >
           <section
             aria-labelledby="example-dialog-title"
@@ -800,7 +836,8 @@ function App() {
             <button
               aria-label="Close image details"
               className="dialog-close"
-              onClick={() => setSelectedExample(null)}
+              onClick={closeExample}
+              ref={dialogCloseRef}
               type="button"
             >
               ×
@@ -814,7 +851,7 @@ function App() {
               </span>
               <h2 id="example-dialog-title">{selectedExample.title}</h2>
               <p>{selectedExample.description}</p>
-              <a href="#analyzer" onClick={() => setSelectedExample(null)}>
+              <a href="#analyzer" onClick={closeExample}>
                 Try an image of your own <ArrowIcon />
               </a>
             </div>
