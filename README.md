@@ -18,7 +18,7 @@ TrackNet is a full-stack AI image classification application that predicts wheth
 
 ## Preview Image 
 
-![alt text](<Screenshot 2026-12-22 224908.png>)
+<img width="559" height="470" alt="Screenshot 2026-12-22 224908" src="https://github.com/user-attachments/assets/af4abd18-5917-433d-8e31-5e2ede1e5d8a" />
 
 ## How It Works
 1. Upload an image through the React interface.
