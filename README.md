@@ -30,7 +30,7 @@ TrackNet is a full-stack AI image classification application that predicts wheth
 
 | Metric | Accuracy |
 |---|---:|
-| Training | 79.22% |
+| Training | 88.02% |
 | Test | 84.00% |
 | External dataset | 53.66% |
 
@@ -41,7 +41,7 @@ TrackNet is a full-stack AI image classification application that predicts wheth
 **Prerequisites:** Docker Desktop and a trained model checkpoint at `models/resnet18_finetuned.pth`.
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Shreya-angelina/TrackNet
 cd TrackNet
 docker compose up --build
 ```
