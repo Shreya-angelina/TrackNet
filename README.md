@@ -1,43 +1,51 @@
-# TrackNet | AI-Generated Image Detection
+# TrackNet — AI Image Detection
 
-TrackNet is a deep learning project that classifies images as **AI-generated or real photographs** using transfer learning with ResNet18.
+**Real or rendered?**
 
-### Tech Stack
-Python · PyTorch · Torchvision · ResNet18
+TrackNet is a full-stack AI image classification application that predicts whether an image is AI-generated or real using a fine-tuned ResNet18 model.
 
-### Approach
-- Combined CIFAKE and Yonsei datasets for training.
-- Applied image preprocessing and data augmentation.
-- Fine-tuned pretrained ResNet18 layers.
-- Evaluated performance on test and external datasets.
+## Features
+- AI-generated vs. real image classification.
+- Image upload, preview, and drag-and-drop.
+- Prediction confidence visualization.
+- Interactive React dashboard.
+- Recent prediction history.
+- REST API using FastAPI.
+- Docker-based deployment.
 
-### Results
+## Tech Stack
+**Python · PyTorch · ResNet18 · FastAPI · React · Vite · CSS · Docker**
 
-| Evaluation | Accuracy |
+## Preview Image 
+
+![alt text](<Screenshot 2026-12-22 224908.png>)
+
+## How It Works
+1. Upload an image through the React interface.
+2. FastAPI preprocesses the image.
+3. The ResNet18 model generates a prediction.
+4. The frontend displays the classification and confidence score.
+
+## Model Performance
+
+| Metric | Accuracy |
 |---|---:|
-| Training | 86.61% |
-| CIFAKE Test | 89.00% |
-| External Dataset | 47.37% |
+| Training | 79.22% |
+| Test | 84.00% |
+| External dataset | 53.66% |
 
-### Key Finding
-The model achieved 89% test accuracy but struggled with unfamiliar image sources, highlighting the challenge of generalizing AI-image detection across datasets.
+*External evaluation highlights limitations in generalization. Predictions are estimates, not definitive proof of image origin.*
 
-### Running the Model
+## Run Locally
 
-1. Install dependencies:
-   `pip install -r requirements.txt`
+**Prerequisites:** Docker Desktop and a trained model checkpoint at `models/resnet18_finetuned.pth`.
 
-2. Run prediction:
-   `python src/predict.py <image_path>`
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd TrackNet
+docker compose up --build
+```
 
-Example:
-   `python src/predict.py test_image.jpg`
-### Limitations
-- Limited diversity of image-generation methods.
-- Small external evaluation dataset.
-- Performance varies across image sources.
-
-### Future Improvements
-- Expand dataset diversity.
-- Improve cross-dataset generalization.
-- Evaluate on larger external datasets.
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8000
+- API Docs: http://localhost:8000/docs
